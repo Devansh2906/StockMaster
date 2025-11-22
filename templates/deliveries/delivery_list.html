@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+
+{% block title %}Deliveries - StockMaster{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="fas fa-shipping-fast me-2"></i>Deliveries</h2>
+        <a href="{% url 'deliveries:add' %}" class="btn btn-primary">
+            <i class="fas fa-plus me-2"></i>New Delivery
+        </a>
+    </div>
+    
+    <!-- Filters -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="get" class="row g-3">
+                <div class="col-md-4">
+                    <select name="status" class="form-control">
+                        <option value="">All Statuses</option>
+                        <option value="draft" {% if status_filter == 'draft' %}selected{% endif %}>Draft</option>
+                        <option value="picking" {% if status_filter == 'picking' %}selected{% endif %}>Picking</option>
+                        <option value="ready" {% if status_filter == 'ready' %}selected{% endif %}>Ready</option>
+                        <option value="done" {% if status_filter == 'done' %}selected{% endif %}>Done</option>
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <input type="text" name="search" class="form-control" placeholder="Search by delivery number..." value="{{ request.GET.search }}">
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-outline-primary w-100">Filter</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Deliveries Table -->
+    <div class="card">
+        <div class="card-body">
+            {% if deliveries %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Delivery #</th>
+                                <th>Customer</th>
+                                <th>Warehouse</th>
+                                <th>Delivery Date</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for delivery in deliveries %}
+                                <tr>
+                                    <td><strong>{{ delivery.delivery_number }}</strong></td>
+                                    <td>{{ delivery.customer }}</td>
+                                    <td>{{ delivery.warehouse.name }}</td>
+                                    <td>{{ delivery.delivery_date }}</td>
+                                    <td>
+                                        {% if delivery.status == 'draft' %}
+                                            <span class="badge bg-secondary">Draft</span>
+                                        {% elif delivery.status == 'picking' %}
+                                            <span class="badge bg-warning">Picking</span>
+                                        {% elif delivery.status == 'ready' %}
+                                            <span class="badge bg-info">Ready</span>
+                                        {% elif delivery.status == 'done' %}
+                                            <span class="badge bg-success">Done</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <a href="{% url 'deliveries:detail' delivery.pk %}" class="btn btn-sm btn-outline-primary">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                        {% if delivery.status == 'ready' %}
+                                            <a href="{% url 'deliveries:validate' delivery.pk %}" class="btn btn-sm btn-success" onclick="return confirm('Validate this delivery and update stock?');">
+                                                <i class="fas fa-check"></i> Validate
+                                            </a>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="text-center py-5">
+                    <i class="fas fa-shipping-fast fa-3x text-muted mb-3"></i>
+                    <p class="text-muted">No deliveries found. <a href="{% url 'deliveries:add' %}">Create your first delivery</a></p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+

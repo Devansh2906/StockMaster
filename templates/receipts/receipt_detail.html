@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+
+{% block title %}Receipt {{ receipt.receipt_number }} - StockMaster{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="fas fa-truck-loading me-2"></i>Receipt {{ receipt.receipt_number }}</h2>
+        <div>
+            {% if receipt.status == 'draft' %}
+                <a href="{% url 'receipts:edit' receipt.pk %}" class="btn btn-primary">
+                    <i class="fas fa-edit me-2"></i>Edit
+                </a>
+            {% endif %}
+            {% if receipt.status == 'ready' %}
+                <a href="{% url 'receipts:validate' receipt.pk %}" class="btn btn-success" onclick="return confirm('Validate this receipt and update stock?');">
+                    <i class="fas fa-check me-2"></i>Validate
+                </a>
+            {% endif %}
+            <a href="{% url 'receipts:list' %}" class="btn btn-secondary">
+                <i class="fas fa-arrow-left me-2"></i>Back
+            </a>
+        </div>
+    </div>
+    
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Receipt Details</h5>
+                </div>
+                <div class="card-body">
+                    <table class="table">
+                        <tr>
+                            <th width="200">Receipt Number:</th>
+                            <td><strong>{{ receipt.receipt_number }}</strong></td>
+                        </tr>
+                        <tr>
+                            <th>Supplier:</th>
+                            <td>{{ receipt.supplier }}</td>
+                        </tr>
+                        <tr>
+                            <th>Warehouse:</th>
+                            <td>{{ receipt.warehouse.name }}</td>
+                        </tr>
+                        <tr>
+                            <th>Location:</th>
+                            <td>{{ receipt.location.name|default:"Main" }}</td>
+                        </tr>
+                        <tr>
+                            <th>Expected Date:</th>
+                            <td>{{ receipt.expected_date }}</td>
+                        </tr>
+                        <tr>
+                            <th>Status:</th>
+                            <td>
+                                {% if receipt.status == 'draft' %}
+                                    <span class="badge bg-secondary">Draft</span>
+                                {% elif receipt.status == 'ready' %}
+                                    <span class="badge bg-info">Ready</span>
+                                {% elif receipt.status == 'done' %}
+                                    <span class="badge bg-success">Done</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% if receipt.validated_at %}
+                            <tr>
+                                <th>Validated At:</th>
+                                <td>{{ receipt.validated_at|date:"M d, Y H:i" }} by {{ receipt.validated_by.get_full_name|default:receipt.validated_by.username }}</td>
+                            </tr>
+                        {% endif %}
+                    </table>
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Items</h5>
+                </div>
+                <div class="card-body">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Product</th>
+                                <th>Quantity</th>
+                                <th>Unit Price</th>
+                                <th>Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for line in receipt.lines.all %}
+                                <tr>
+                                    <td>{{ line.product.name }} ({{ line.product.sku }})</td>
+                                    <td>{{ line.quantity }} {{ line.product.unit_of_measure }}</td>
+                                    <td>{{ line.unit_price|default:"-" }}</td>
+                                    <td>{{ line.get_total|default:"-" }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

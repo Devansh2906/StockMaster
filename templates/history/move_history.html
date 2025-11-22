@@ -1,0 +1,116 @@
+{% extends 'base.html' %}
+
+{% block title %}Stock History - StockMaster{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="fas fa-history me-2"></i>Stock Movement History</h2>
+    </div>
+    
+    <!-- Filters -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="get" class="row g-3">
+                <div class="col-md-3">
+                    <select name="product" class="form-control">
+                        <option value="">All Products</option>
+                        {% for product in products %}
+                            <option value="{{ product.id }}" {% if request.GET.product == product.id|stringformat:"s" %}selected{% endif %}>
+                                {{ product.name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <select name="warehouse" class="form-control">
+                        <option value="">All Warehouses</option>
+                        {% for warehouse in warehouses %}
+                            <option value="{{ warehouse.id }}" {% if request.GET.warehouse == warehouse.id|stringformat:"s" %}selected{% endif %}>
+                                {{ warehouse.name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <select name="move_type" class="form-control">
+                        <option value="">All Types</option>
+                        {% for value, label in move_types %}
+                            <option value="{{ value }}" {% if request.GET.move_type == value %}selected{% endif %}>
+                                {{ label }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <input type="date" name="date_from" class="form-control" placeholder="From" value="{{ request.GET.date_from }}">
+                </div>
+                <div class="col-md-2">
+                    <input type="date" name="date_to" class="form-control" placeholder="To" value="{{ request.GET.date_to }}">
+                </div>
+                <div class="col-md-12">
+                    <input type="text" name="search" class="form-control" placeholder="Search by product name, SKU, or reference..." value="{{ request.GET.search }}">
+                </div>
+                <div class="col-md-12">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-filter me-2"></i>Apply Filters
+                    </button>
+                    <a href="{% url 'history:moves' %}" class="btn btn-secondary">Clear</a>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- History Table -->
+    <div class="card">
+        <div class="card-body">
+            {% if moves %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Type</th>
+                                <th>Product</th>
+                                <th>From</th>
+                                <th>To</th>
+                                <th>Quantity</th>
+                                <th>Reference</th>
+                                <th>User</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for move in moves %}
+                                <tr>
+                                    <td>{{ move.created_at|date:"M d, Y H:i" }}</td>
+                                    <td>
+                                        <span class="badge bg-info">{{ move.get_move_type_display }}</span>
+                                    </td>
+                                    <td>{{ move.product.name }} ({{ move.product.sku }})</td>
+                                    <td>{{ move.from_location.name|default:"-" }}</td>
+                                    <td>{{ move.to_location.name|default:"-" }}</td>
+                                    <td>
+                                        {% if move.quantity > 0 %}
+                                            <span class="text-success">+{{ move.quantity }}</span>
+                                        {% else %}
+                                            <span class="text-danger">{{ move.quantity }}</span>
+                                        {% endif %}
+                                    </td>
+                                    <td><strong>{{ move.reference }}</strong></td>
+                                    <td>{{ move.created_by.get_full_name|default:move.created_by.username|default:"System" }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="text-center py-5">
+                    <i class="fas fa-history fa-3x text-muted mb-3"></i>
+                    <p class="text-muted">No movement history found.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+

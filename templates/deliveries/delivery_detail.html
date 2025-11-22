@@ -1,0 +1,112 @@
+{% extends 'base.html' %}
+
+{% block title %}Delivery {{ delivery.delivery_number }} - StockMaster{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="fas fa-shipping-fast me-2"></i>Delivery {{ delivery.delivery_number }}</h2>
+        <div>
+            {% if delivery.status == 'draft' %}
+                <a href="{% url 'deliveries:edit' delivery.pk %}" class="btn btn-primary">
+                    <i class="fas fa-edit me-2"></i>Edit
+                </a>
+            {% endif %}
+            {% if delivery.status == 'draft' %}
+                <a href="{% url 'deliveries:update_status' delivery.pk 'picking' %}" class="btn btn-warning">
+                    <i class="fas fa-hand-paper me-2"></i>Mark Picking
+                </a>
+            {% elif delivery.status == 'picking' %}
+                <a href="{% url 'deliveries:update_status' delivery.pk 'ready' %}" class="btn btn-info">
+                    <i class="fas fa-box me-2"></i>Mark Ready
+                </a>
+            {% endif %}
+            {% if delivery.status == 'ready' %}
+                <a href="{% url 'deliveries:validate' delivery.pk %}" class="btn btn-success" onclick="return confirm('Validate this delivery and update stock?');">
+                    <i class="fas fa-check me-2"></i>Validate
+                </a>
+            {% endif %}
+            <a href="{% url 'deliveries:list' %}" class="btn btn-secondary">
+                <i class="fas fa-arrow-left me-2"></i>Back
+            </a>
+        </div>
+    </div>
+    
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Delivery Details</h5>
+                </div>
+                <div class="card-body">
+                    <table class="table">
+                        <tr>
+                            <th width="200">Delivery Number:</th>
+                            <td><strong>{{ delivery.delivery_number }}</strong></td>
+                        </tr>
+                        <tr>
+                            <th>Customer:</th>
+                            <td>{{ delivery.customer }}</td>
+                        </tr>
+                        <tr>
+                            <th>Warehouse:</th>
+                            <td>{{ delivery.warehouse.name }}</td>
+                        </tr>
+                        <tr>
+                            <th>Delivery Date:</th>
+                            <td>{{ delivery.delivery_date }}</td>
+                        </tr>
+                        <tr>
+                            <th>Status:</th>
+                            <td>
+                                {% if delivery.status == 'draft' %}
+                                    <span class="badge bg-secondary">Draft</span>
+                                {% elif delivery.status == 'picking' %}
+                                    <span class="badge bg-warning">Picking</span>
+                                {% elif delivery.status == 'ready' %}
+                                    <span class="badge bg-info">Ready</span>
+                                {% elif delivery.status == 'done' %}
+                                    <span class="badge bg-success">Done</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Items</h5>
+                </div>
+                <div class="card-body">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Product</th>
+                                <th>Quantity</th>
+                                <th>Available Stock</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for line in delivery.lines.all %}
+                                <tr>
+                                    <td>{{ line.product.name }} ({{ line.product.sku }})</td>
+                                    <td>{{ line.quantity }} {{ line.product.unit_of_measure }}</td>
+                                    <td>
+                                        {% if line.get_available_stock >= line.quantity %}
+                                            <span class="text-success">{{ line.get_available_stock }}</span>
+                                        {% else %}
+                                            <span class="text-danger">{{ line.get_available_stock }} (Insufficient)</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

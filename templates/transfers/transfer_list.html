@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+
+{% block title %}Transfers - StockMaster{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="fas fa-exchange-alt me-2"></i>Internal Transfers</h2>
+        <a href="{% url 'transfers:add' %}" class="btn btn-primary">
+            <i class="fas fa-plus me-2"></i>New Transfer
+        </a>
+    </div>
+    
+    <!-- Filters -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="get" class="row g-3">
+                <div class="col-md-4">
+                    <select name="status" class="form-control">
+                        <option value="">All Statuses</option>
+                        <option value="draft" {% if status_filter == 'draft' %}selected{% endif %}>Draft</option>
+                        <option value="waiting" {% if status_filter == 'waiting' %}selected{% endif %}>Waiting</option>
+                        <option value="done" {% if status_filter == 'done' %}selected{% endif %}>Done</option>
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <input type="text" name="search" class="form-control" placeholder="Search by transfer number..." value="{{ request.GET.search }}">
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-outline-primary w-100">Filter</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Transfers Table -->
+    <div class="card">
+        <div class="card-body">
+            {% if transfers %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Transfer #</th>
+                                <th>From</th>
+                                <th>To</th>
+                                <th>Scheduled Date</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for transfer in transfers %}
+                                <tr>
+                                    <td><strong>{{ transfer.transfer_number }}</strong></td>
+                                    <td>{{ transfer.source_warehouse.name }}{% if transfer.source_location %} - {{ transfer.source_location.name }}{% endif %}</td>
+                                    <td>{{ transfer.destination_warehouse.name }}{% if transfer.destination_location %} - {{ transfer.destination_location.name }}{% endif %}</td>
+                                    <td>{{ transfer.scheduled_date }}</td>
+                                    <td>
+                                        {% if transfer.status == 'draft' %}
+                                            <span class="badge bg-secondary">Draft</span>
+                                        {% elif transfer.status == 'waiting' %}
+                                            <span class="badge bg-warning">Waiting</span>
+                                        {% elif transfer.status == 'done' %}
+                                            <span class="badge bg-success">Done</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <a href="{% url 'transfers:detail' transfer.pk %}" class="btn btn-sm btn-outline-primary">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                        {% if transfer.status == 'waiting' %}
+                                            <a href="{% url 'transfers:validate' transfer.pk %}" class="btn btn-sm btn-success" onclick="return confirm('Complete this transfer?');">
+                                                <i class="fas fa-check"></i> Complete
+                                            </a>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="text-center py-5">
+                    <i class="fas fa-exchange-alt fa-3x text-muted mb-3"></i>
+                    <p class="text-muted">No transfers found. <a href="{% url 'transfers:add' %}">Create your first transfer</a></p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+

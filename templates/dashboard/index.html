@@ -1,0 +1,231 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Dashboard - StockMaster{% endblock %}
+
+{% block extra_css %}
+<style>
+    .dashboard-container {
+        background: #f8f9fa;
+        min-height: 100vh;
+        padding: 2rem 0;
+    }
+    .kpi-card {
+        background: white;
+        border-radius: 15px;
+        padding: 1.5rem;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        transition: transform 0.3s ease;
+        border-left: 4px solid;
+    }
+    .kpi-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+    }
+    .kpi-card.primary { border-left-color: #667eea; }
+    .kpi-card.success { border-left-color: #198754; }
+    .kpi-card.warning { border-left-color: #ffc107; }
+    .kpi-card.danger { border-left-color: #dc3545; }
+    .kpi-card.info { border-left-color: #0dcaf0; }
+    .kpi-icon {
+        font-size: 2.5rem;
+        opacity: 0.8;
+    }
+    .kpi-value {
+        font-size: 2rem;
+        font-weight: 700;
+        margin: 0.5rem 0;
+    }
+    .kpi-label {
+        color: #6c757d;
+        font-size: 0.9rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    .welcome-section {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border-radius: 15px;
+        padding: 2rem;
+        margin-bottom: 2rem;
+    }
+    .quick-actions {
+        background: white;
+        border-radius: 15px;
+        padding: 1.5rem;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+    .action-btn {
+        padding: 1rem;
+        border-radius: 10px;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: block;
+        color: #333;
+        border: 2px solid #e0e0e0;
+    }
+    .action-btn:hover {
+        background: #667eea;
+        color: white;
+        border-color: #667eea;
+        transform: translateY(-3px);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <div class="container-fluid">
+        <!-- Welcome Section -->
+        <div class="welcome-section">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <h2 class="mb-2">
+                        <i class="fas fa-hand-sparkles me-2"></i>
+                        Welcome back, {{ user.get_full_name|default:user.username }}!
+                    </h2>
+                    <p class="mb-0 opacity-75">
+                        {% if profile %}
+                            {{ profile.get_role_display }} • Last login: {{ user.last_login|date:"M d, Y"|default:"First time" }}
+                        {% else %}
+                            Manage your inventory efficiently
+                        {% endif %}
+                    </p>
+                </div>
+                <div class="col-md-4 text-end">
+                    <a href="{% url 'products:list' %}" class="btn btn-light btn-lg">
+                        <i class="fas fa-plus me-2"></i>Add Product
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- KPI Cards -->
+        <div class="row g-4 mb-4">
+            <div class="col-md-6 col-lg-3">
+                <div class="kpi-card primary">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <div class="kpi-label">Total Products</div>
+                            <div class="kpi-value text-primary">{{ total_products }}</div>
+                        </div>
+                        <div class="kpi-icon text-primary">
+                            <i class="fas fa-box"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="kpi-card success">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <div class="kpi-label">In Stock</div>
+                            <div class="kpi-value text-success">{{ total_stock_quantity|floatformat:0 }}</div>
+                        </div>
+                        <div class="kpi-icon text-success">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="kpi-card warning">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <div class="kpi-label">Low Stock</div>
+                            <div class="kpi-value text-warning">{{ low_stock_items }}</div>
+                        </div>
+                        <div class="kpi-icon text-warning">
+                            <i class="fas fa-exclamation-triangle"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+                <div class="kpi-card danger">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <div class="kpi-label">Out of Stock</div>
+                            <div class="kpi-value text-danger">{{ out_of_stock_items }}</div>
+                        </div>
+                        <div class="kpi-icon text-danger">
+                            <i class="fas fa-times-circle"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <div class="quick-actions">
+                    <h5 class="mb-4">
+                        <i class="fas fa-bolt me-2 text-primary"></i>Quick Actions
+                    </h5>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <a href="{% url 'products:add' %}" class="action-btn">
+                                <i class="fas fa-plus-circle me-2"></i>
+                                <strong>Add Product</strong>
+                                <small class="d-block text-muted mt-1">Register a new product</small>
+                            </a>
+                        </div>
+                        <div class="col-md-6">
+                            <a href="{% url 'receipts:add' %}" class="action-btn">
+                                <i class="fas fa-truck-loading me-2"></i>
+                                <strong>New Receipt</strong>
+                                <small class="d-block text-muted mt-1">Record incoming stock</small>
+                            </a>
+                        </div>
+                        <div class="col-md-6">
+                            <a href="{% url 'deliveries:add' %}" class="action-btn">
+                                <i class="fas fa-shipping-fast me-2"></i>
+                                <strong>New Delivery</strong>
+                                <small class="d-block text-muted mt-1">Record outgoing stock</small>
+                            </a>
+                        </div>
+                        <div class="col-md-6">
+                            <a href="{% url 'products:list' %}" class="action-btn">
+                                <i class="fas fa-list me-2"></i>
+                                <strong>View Products</strong>
+                                <small class="d-block text-muted mt-1">Browse all products</small>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="quick-actions">
+                    <h5 class="mb-4">
+                        <i class="fas fa-clock me-2 text-primary"></i>Recent Activity
+                    </h5>
+                    {% if recent_products %}
+                        <ul class="list-unstyled mb-0">
+                            {% for product in recent_products %}
+                                <li class="mb-3 pb-3 border-bottom">
+                                    <div class="d-flex justify-content-between">
+                                        <div>
+                                            <strong>{{ product.name }}</strong>
+                                            <br>
+                                            <small class="text-muted">{{ product.sku }}</small>
+                                        </div>
+                                        <span class="badge bg-secondary">{{ product.created_at|date:"M d" }}</span>
+                                    </div>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    {% else %}
+                        <div class="text-center text-muted py-4">
+                            <i class="fas fa-inbox fa-3x mb-3 opacity-25"></i>
+                            <p>No products yet</p>
+                            <small><a href="{% url 'products:add' %}">Add your first product</a></small>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

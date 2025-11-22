@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+
+{% block title %}Transfer {{ transfer.transfer_number }} - StockMaster{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="fas fa-exchange-alt me-2"></i>Transfer {{ transfer.transfer_number }}</h2>
+        <div>
+            {% if transfer.status == 'waiting' %}
+                <a href="{% url 'transfers:validate' transfer.pk %}" class="btn btn-success" onclick="return confirm('Complete this transfer?');">
+                    <i class="fas fa-check me-2"></i>Complete Transfer
+                </a>
+            {% endif %}
+            <a href="{% url 'transfers:list' %}" class="btn btn-secondary">
+                <i class="fas fa-arrow-left me-2"></i>Back
+            </a>
+        </div>
+    </div>
+    
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Transfer Details</h5>
+                </div>
+                <div class="card-body">
+                    <table class="table">
+                        <tr>
+                            <th width="200">Transfer Number:</th>
+                            <td><strong>{{ transfer.transfer_number }}</strong></td>
+                        </tr>
+                        <tr>
+                            <th>From:</th>
+                            <td>{{ transfer.source_warehouse.name }}{% if transfer.source_location %} - {{ transfer.source_location.name }}{% endif %}</td>
+                        </tr>
+                        <tr>
+                            <th>To:</th>
+                            <td>{{ transfer.destination_warehouse.name }}{% if transfer.destination_location %} - {{ transfer.destination_location.name }}{% endif %}</td>
+                        </tr>
+                        <tr>
+                            <th>Scheduled Date:</th>
+                            <td>{{ transfer.scheduled_date }}</td>
+                        </tr>
+                        <tr>
+                            <th>Status:</th>
+                            <td>
+                                {% if transfer.status == 'draft' %}
+                                    <span class="badge bg-secondary">Draft</span>
+                                {% elif transfer.status == 'waiting' %}
+                                    <span class="badge bg-warning">Waiting</span>
+                                {% elif transfer.status == 'done' %}
+                                    <span class="badge bg-success">Done</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Items</h5>
+                </div>
+                <div class="card-body">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Product</th>
+                                <th>Quantity</th>
+                                <th>Available at Source</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for line in transfer.lines.all %}
+                                <tr>
+                                    <td>{{ line.product.name }} ({{ line.product.sku }})</td>
+                                    <td>{{ line.quantity }} {{ line.product.unit_of_measure }}</td>
+                                    <td>
+                                        {% if line.get_available_stock >= line.quantity %}
+                                            <span class="text-success">{{ line.get_available_stock }}</span>
+                                        {% else %}
+                                            <span class="text-danger">{{ line.get_available_stock }} (Insufficient)</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

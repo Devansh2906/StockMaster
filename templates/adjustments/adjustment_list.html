@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+
+{% block title %}Adjustments - StockMaster{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="fas fa-edit me-2"></i>Stock Adjustments</h2>
+        <a href="{% url 'adjustments:add' %}" class="btn btn-primary">
+            <i class="fas fa-plus me-2"></i>New Adjustment
+        </a>
+    </div>
+    
+    <!-- Adjustments Table -->
+    <div class="card">
+        <div class="card-body">
+            {% if adjustments %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Adjustment #</th>
+                                <th>Product</th>
+                                <th>Warehouse</th>
+                                <th>Recorded</th>
+                                <th>Counted</th>
+                                <th>Difference</th>
+                                <th>Reason</th>
+                                <th>Date</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for adjustment in adjustments %}
+                                <tr>
+                                    <td><strong>{{ adjustment.adjustment_number }}</strong></td>
+                                    <td>{{ adjustment.product.name }}</td>
+                                    <td>{{ adjustment.warehouse.name }}</td>
+                                    <td>{{ adjustment.recorded_quantity }}</td>
+                                    <td>{{ adjustment.counted_quantity }}</td>
+                                    <td>
+                                        {% if adjustment.difference > 0 %}
+                                            <span class="text-success">+{{ adjustment.difference }}</span>
+                                        {% elif adjustment.difference < 0 %}
+                                            <span class="text-danger">{{ adjustment.difference }}</span>
+                                        {% else %}
+                                            <span class="text-muted">0</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ adjustment.get_reason_display }}</td>
+                                    <td>{{ adjustment.created_at|date:"M d, Y" }}</td>
+                                    <td>
+                                        <a href="{% url 'adjustments:detail' adjustment.pk %}" class="btn btn-sm btn-outline-primary">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="text-center py-5">
+                    <i class="fas fa-edit fa-3x text-muted mb-3"></i>
+                    <p class="text-muted">No adjustments found. <a href="{% url 'adjustments:add' %}">Create your first adjustment</a></p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+

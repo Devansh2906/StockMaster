@@ -1,0 +1,105 @@
+{% extends 'base.html' %}
+
+{% block title %}Receipts - StockMaster{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="fas fa-truck-loading me-2"></i>Receipts</h2>
+        <a href="{% url 'receipts:add' %}" class="btn btn-primary">
+            <i class="fas fa-plus me-2"></i>New Receipt
+        </a>
+    </div>
+    
+    <!-- Filters -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="get" class="row g-3">
+                <div class="col-md-4">
+                    <select name="status" class="form-control">
+                        <option value="">All Statuses</option>
+                        <option value="draft" {% if status_filter == 'draft' %}selected{% endif %}>Draft</option>
+                        <option value="waiting" {% if status_filter == 'waiting' %}selected{% endif %}>Waiting</option>
+                        <option value="ready" {% if status_filter == 'ready' %}selected{% endif %}>Ready</option>
+                        <option value="done" {% if status_filter == 'done' %}selected{% endif %}>Done</option>
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <input type="text" name="search" class="form-control" placeholder="Search by receipt number..." value="{{ request.GET.search }}">
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-outline-primary w-100">Filter</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Receipts Table -->
+    <div class="card">
+        <div class="card-body">
+            {% if receipts %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Receipt #</th>
+                                <th>Supplier</th>
+                                <th>Warehouse</th>
+                                <th>Expected Date</th>
+                                <th>Status</th>
+                                <th>Created By</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for receipt in receipts %}
+                                <tr>
+                                    <td><strong>{{ receipt.receipt_number }}</strong></td>
+                                    <td>{{ receipt.supplier }}</td>
+                                    <td>{{ receipt.warehouse.name }}</td>
+                                    <td>{{ receipt.expected_date }}</td>
+                                    <td>
+                                        {% if receipt.status == 'draft' %}
+                                            <span class="badge bg-secondary">Draft</span>
+                                        {% elif receipt.status == 'waiting' %}
+                                            <span class="badge bg-warning">Waiting</span>
+                                        {% elif receipt.status == 'ready' %}
+                                            <span class="badge bg-info">Ready</span>
+                                        {% elif receipt.status == 'done' %}
+                                            <span class="badge bg-success">Done</span>
+                                        {% else %}
+                                            <span class="badge bg-danger">Canceled</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ receipt.created_by.get_full_name|default:receipt.created_by.username }}</td>
+                                    <td>
+                                        <a href="{% url 'receipts:detail' receipt.pk %}" class="btn btn-sm btn-outline-primary">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                        {% if receipt.status == 'draft' %}
+                                            <a href="{% url 'receipts:edit' receipt.pk %}" class="btn btn-sm btn-outline-secondary">
+                                                <i class="fas fa-edit"></i>
+                                            </a>
+                                        {% endif %}
+                                        {% if receipt.status == 'ready' %}
+                                            <a href="{% url 'receipts:validate' receipt.pk %}" class="btn btn-sm btn-success" onclick="return confirm('Validate this receipt and update stock?');">
+                                                <i class="fas fa-check"></i> Validate
+                                            </a>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="text-center py-5">
+                    <i class="fas fa-truck-loading fa-3x text-muted mb-3"></i>
+                    <p class="text-muted">No receipts found. <a href="{% url 'receipts:add' %}">Create your first receipt</a></p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+

@@ -1,0 +1,1797 @@
+# StockMaster - Complete Django Project Structure
+
+## 🏗 Technology Stack
+
+- **Backend Framework:** Django 5.0+ with Django REST Framework
+- **Database:** PostgreSQL (Production) / SQLite (Development)
+- **Frontend:** Django Templates + HTMX (for dynamic updates) OR React.js
+- **Authentication:** Django Allauth + django-otp (OTP-based)
+- **File Storage:** Local/Django Storage (or Cloudinary for production)
+- **Task Queue:** Celery + Redis (for background tasks like low stock alerts)
+- **API Documentation:** drf-spectacular (OpenAPI/Swagger)
+- **Deployment:** Railway/Render/PythonAnywhere
+- **Version Control:** Git + GitHub
+
+---
+
+## 📱 Complete Page Structure
+
+### 🔐 Authentication Pages
+
+#### 1. Landing Page (`/`)
+**Template:** `home/landing.html`
+
+**Components:**
+- Hero section with StockMaster branding
+- Features overview (inventory tracking, multi-warehouse, alerts)
+- Login/Register buttons
+- Footer with contact info
+
+**Functionalities:**
+- Welcome message and project overview
+- Navigation to login/register
+- Feature highlights with icons
+- Responsive design for mobile/desktop
+
+---
+
+#### 2. Login Page (`/auth/login/`)
+**Template:** `accounts/login.html`
+
+**Components:**
+- Login form
+- Role selection (Manager/Warehouse Staff)
+
+**Functionalities:**
+- Email/username and password fields
+- Role-based login with Django permissions
+- Session-based authentication
+- Redirect to dashboard based on role
+- "Forgot Password" link
+- Remember me checkbox
+
+---
+
+#### 3. Register Page (`/auth/register/`)
+**Template:** `accounts/register.html`
+
+**Components:**
+- Registration form with OTP verification
+
+**Functionalities:**
+- User details: Name, email, phone, role
+- OTP verification via email
+- Password validation (strength meter)
+- Terms and conditions acceptance
+- Real-time form validation
+
+---
+
+#### 4. Forgot Password (`/auth/password-reset/`)
+**Template:** `accounts/password_reset.html`
+
+**Components:**
+- Email input form
+- OTP verification
+- New password setup
+
+**Functionalities:**
+- Email input for password reset
+- OTP sent to registered email
+- Password reset with confirmation
+- Password strength validation
+
+---
+
+## 📊 Dashboard & Core Pages
+
+### 5. Inventory Dashboard (`/dashboard/`)
+**Template:** `dashboard/index.html`
+**View:** `dashboard_views.DashboardView`
+
+**Components:**
+- KPI cards (stats)
+- Quick action buttons
+- Recent activities feed
+- Low stock alerts widget
+
+**Dashboard KPIs:**
+- Total Products in Stock
+- Low Stock Items (count)
+- Out of Stock Items (count)
+- Pending Receipts (count)
+- Pending Deliveries (count)
+- Internal Transfers Scheduled (count)
+
+**Dynamic Filters:**
+- By document type: Receipts / Delivery / Internal / Adjustments
+- By status: Draft, Waiting, Ready, Done, Canceled
+- By warehouse or location
+- By product category
+- Date range filter
+
+**Functionalities:**
+- Real-time stock overview
+- Quick navigation to operations
+- Recent activity timeline
+- Alert notifications
+- Export dashboard report (PDF/Excel)
+
+---
+
+## 📦 Product Management
+
+### 6. Product List (`/products/`)
+**Template:** `products/product_list.html`
+**View:** `product_views.ProductListView`
+
+**Components:**
+- Product table with search
+- Filters (category, stock status)
+- Add product button
+- Pagination
+
+**Functionalities:**
+- Display all products in table format
+- Search by name, SKU, category
+- Filter by: Category, Stock level, Warehouse
+- Sort by: Name, SKU, Stock quantity
+- Quick view of stock per location
+- Bulk actions (export, delete)
+- Edit/Delete product actions
+
+---
+
+### 7. Add/Edit Product (`/products/add/`, `/products/<id>/edit/`)
+**Template:** `products/product_form.html`
+**View:** `product_views.ProductCreateView`, `ProductUpdateView`
+
+**Form Fields:**
+- Product Name
+- SKU / Product Code
+- Category (dropdown)
+- Unit of Measure (kg, pcs, liters, etc.)
+- Initial Stock (optional)
+- Reorder Level (for low stock alerts)
+- Description
+- Product Image (optional)
+
+**Functionalities:**
+- Create new products
+- Update existing products
+- Set reordering rules
+- Auto-generate SKU option
+- Form validation
+- Image upload
+
+---
+
+### 8. Product Details (`/products/<id>/`)
+**Template:** `products/product_detail.html`
+**View:** `product_views.ProductDetailView`
+
+**Components:**
+- Product information card
+- Stock availability per warehouse
+- Stock movement history
+- Reorder information
+
+**Functionalities:**
+- View complete product details
+- Current stock levels by location
+- Movement history (receipts, deliveries, transfers)
+- Edit product button
+- Stock adjustment quick action
+- Download product report
+
+---
+
+## 📥 Operations - Receipts (Incoming Stock)
+
+### 9. Receipt List (`/operations/receipts/`)
+**Template:** `operations/receipt_list.html`
+**View:** `receipt_views.ReceiptListView`
+
+**Components:**
+- Receipt table
+- Status filters
+- Add receipt button
+
+**Functionalities:**
+- List all incoming receipts
+- Filter by: Status (Draft, Validated, Canceled), Date, Supplier
+- Search by receipt number
+- Status badges (color-coded)
+- Quick validate action
+- Export to CSV/Excel
+
+---
+
+### 10. Create/Edit Receipt (`/operations/receipts/add/`, `/operations/receipts/<id>/edit/`)
+**Template:** `operations/receipt_form.html`
+**View:** `receipt_views.ReceiptCreateView`, `ReceiptUpdateView`
+
+**Form Fields:**
+- Receipt Number (auto-generated)
+- Supplier Name
+- Expected Date
+- Warehouse/Location
+- Product Lines:
+  - Product (dropdown)
+  - Quantity Received
+  - Unit Price (optional)
+
+**Functionalities:**
+- Create new receipt
+- Add multiple product lines
+- Save as draft
+- Validate receipt → stock increases automatically
+- Edit receipt (only if draft)
+- Delete receipt
+- Print receipt document
+
+**Process Flow:**
+1. Create new receipt
+2. Add supplier & products
+3. Input quantities received
+4. Validate → stock increases automatically
+
+**Example:**
+- Receive 50 units of "Steel Rods" → stock +50
+
+---
+
+## 📤 Operations - Deliveries (Outgoing Stock)
+
+### 11. Delivery Order List (`/operations/deliveries/`)
+**Template:** `operations/delivery_list.html`
+**View:** `delivery_views.DeliveryListView`
+
+**Components:**
+- Delivery order table
+- Status filters
+- Add delivery button
+
+**Functionalities:**
+- List all outgoing deliveries
+- Filter by: Status, Date, Customer
+- Search by delivery number
+- Status workflow display
+- Quick actions (pick, pack, validate)
+
+---
+
+### 12. Create/Edit Delivery Order (`/operations/deliveries/add/`, `/operations/deliveries/<id>/edit/`)
+**Template:** `operations/delivery_form.html`
+**View:** `delivery_views.DeliveryCreateView`, `DeliveryUpdateView`
+
+**Form Fields:**
+- Delivery Number (auto-generated)
+- Customer Name
+- Delivery Date
+- Source Warehouse
+- Product Lines:
+  - Product (dropdown)
+  - Quantity to Deliver
+  - Available Stock (display)
+
+**Process:**
+1. Pick items (mark as picking)
+2. Pack items (mark as ready)
+3. Validate → stock decreases automatically
+
+**Example:**
+- Sales order for 10 chairs → Delivery order reduces chairs by 10
+
+---
+
+## 🔄 Operations - Internal Transfers
+
+### 13. Internal Transfer List (`/operations/transfers/`)
+**Template:** `operations/transfer_list.html`
+**View:** `transfer_views.TransferListView`
+
+**Components:**
+- Transfer table
+- Filters by location
+- Add transfer button
+
+**Functionalities:**
+- List all internal transfers
+- Filter by: Status, Source/Destination, Date
+- Search by transfer number
+- Quick validate action
+
+---
+
+### 14. Create/Edit Transfer (`/operations/transfers/add/`, `/operations/transfers/<id>/edit/`)
+**Template:** `operations/transfer_form.html`
+**View:** `transfer_views.TransferCreateView`, `TransferUpdateView`
+
+**Form Fields:**
+- Transfer Number (auto-generated)
+- Source Location (dropdown)
+- Destination Location (dropdown)
+- Scheduled Date
+- Product Lines:
+  - Product (dropdown)
+  - Quantity to Transfer
+  - Available Stock at Source (display)
+
+**Functionalities:**
+- Move stock between locations
+- Save as draft
+- Validate → updates stock location
+- Each movement logged in ledger
+
+**Examples:**
+- Main Warehouse → Production Floor
+- Rack A → Rack B
+- Warehouse 1 → Warehouse 2
+
+---
+
+## 📝 Operations - Stock Adjustments
+
+### 15. Stock Adjustment List (`/operations/adjustments/`)
+**Template:** `operations/adjustment_list.html`
+**View:** `adjustment_views.AdjustmentListView`
+
+**Components:**
+- Adjustment table
+- Filters
+- Add adjustment button
+
+**Functionalities:**
+- List all stock adjustments
+- Filter by: Date, Product, Location, Reason
+- Search by adjustment number
+- View adjustment reasons
+
+---
+
+### 16. Create Stock Adjustment (`/operations/adjustments/add/`)
+**Template:** `operations/adjustment_form.html`
+**View:** `adjustment_views.AdjustmentCreateView`
+
+**Form Fields:**
+- Adjustment Number (auto-generated)
+- Product (dropdown)
+- Location (dropdown)
+- Recorded Stock (display - from system)
+- Counted Stock (input - physical count)
+- Difference (auto-calculated)
+- Reason (dropdown: Damaged, Theft, Recount, etc.)
+- Notes
+
+**Process:**
+1. Select product/location
+2. Enter counted quantity
+3. System shows difference
+4. Enter reason
+5. Validate → stock auto-updates and logs adjustment
+
+**Purpose:**
+Fix mismatches between:
+- Recorded stock (system)
+- Physical count (actual)
+
+---
+
+## 📜 Stock Movement History
+
+### 17. Move History (`/operations/history/`)
+**Template:** `operations/move_history.html`
+**View:** `history_views.MoveHistoryView`
+
+**Components:**
+- Movement table (ledger)
+- Advanced filters
+- Export options
+
+**Functionalities:**
+- Complete stock movement ledger
+- Filter by: Product, Location, Operation Type, Date Range
+- Search by document number
+- Shows: Date, Product, From/To Location, Quantity, Type, Reference
+- Export to Excel/CSV
+- Audit trail for all movements
+
+---
+
+## ⚙️ Settings
+
+### 18. Warehouse/Location Management (`/settings/warehouses/`)
+**Template:** `settings/warehouse_list.html`
+**View:** `settings_views.WarehouseListView`
+
+**Components:**
+- Warehouse table
+- Add warehouse button
+- Location hierarchy
+
+**Functionalities:**
+- Create/Edit/Delete warehouses
+- Define locations within warehouses
+- Set default warehouse
+- Active/Inactive status
+
+---
+
+### 19. Add/Edit Warehouse (`/settings/warehouses/add/`, `/settings/warehouses/<id>/edit/`)
+**Template:** `settings/warehouse_form.html`
+
+**Form Fields:**
+- Warehouse Name
+- Code/Short Name
+- Address
+- Contact Person
+- Phone Number
+- Active Status
+
+---
+
+### 20. Product Categories (`/settings/categories/`)
+**Template:** `settings/category_list.html`
+**View:** `settings_views.CategoryListView`
+
+**Functionalities:**
+- Create/Edit/Delete categories
+- Category hierarchy (parent-child)
+- Assign categories to products
+
+---
+
+### 21. Low Stock Alert Settings (`/settings/alerts/`)
+**Template:** `settings/alert_settings.html`
+
+**Functionalities:**
+- Configure low stock thresholds
+- Email notification settings
+- Alert recipients
+- Notification frequency
+
+---
+
+## 👤 User Management
+
+### 22. User Profile (`/profile/`)
+**Template:** `accounts/profile.html`
+**View:** `account_views.ProfileView`
+
+**Functionalities:**
+- View/Edit personal information
+- Change password
+- Update profile picture
+- View activity log
+- Notification preferences
+
+---
+
+### 23. User Management (`/admin/users/`) - Admin Only
+**Template:** `admin_panel/user_list.html`
+
+**Functionalities:**
+- List all users
+- Create new users
+- Assign roles (Manager, Warehouse Staff)
+- Activate/Deactivate users
+- Reset passwords
+
+---
+
+## 🗂 PostgreSQL Database Schema
+
+### Users Table (`auth_user` - Django default + extended)
+```python
+# Extended with Profile model
+class UserProfile(models.Model):
+    user = models.OneToOneField(User, on_delete=models.CASCADE)
+    phone = models.CharField(max_length=15)
+    role = models.CharField(max_length=20)  # 'manager', 'staff'
+    warehouse = models.ForeignKey('Warehouse', null=True, blank=True)
+    profile_picture = models.ImageField(upload_to='profiles/', null=True)
+    is_active = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+```
+
+### Product Model
+```python
+class Product(models.Model):
+    name = models.CharField(max_length=255)
+    sku = models.CharField(max_length=100, unique=True)
+    category = models.ForeignKey('Category', on_delete=models.SET_NULL, null=True)
+    unit_of_measure = models.CharField(max_length=20)  # kg, pcs, liters
+    description = models.TextField(blank=True)
+    reorder_level = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+    image = models.ImageField(upload_to='products/', null=True, blank=True)
+    is_active = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    
+    def get_stock_by_location(self):
+        # Returns stock quantity per warehouse
+        pass
+```
+
+### Category Model
+```python
+class Category(models.Model):
+    name = models.CharField(max_length=100)
+    parent = models.ForeignKey('self', null=True, blank=True, on_delete=models.CASCADE)
+    description = models.TextField(blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+```
+
+### Warehouse Model
+```python
+class Warehouse(models.Model):
+    name = models.CharField(max_length=255)
+    code = models.CharField(max_length=50, unique=True)
+    address = models.TextField()
+    contact_person = models.CharField(max_length=100, blank=True)
+    phone = models.CharField(max_length=15, blank=True)
+    is_active = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+```
+
+### Stock Model (Current Stock Levels)
+```python
+class Stock(models.Model):
+    product = models.ForeignKey('Product', on_delete=models.CASCADE)
+    warehouse = models.ForeignKey('Warehouse', on_delete=models.CASCADE)
+    quantity = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+    updated_at = models.DateTimeField(auto_now=True)
+    
+    class Meta:
+        unique_together = ('product', 'warehouse')
+```
+
+### Receipt Model (Incoming Stock)
+```python
+class Receipt(models.Model):
+    STATUS_CHOICES = [
+        ('draft', 'Draft'),
+        ('validated', 'Validated'),
+        ('canceled', 'Canceled'),
+    ]
+    
+    receipt_number = models.CharField(max_length=50, unique=True)
+    supplier = models.CharField(max_length=255)
+    warehouse = models.ForeignKey('Warehouse', on_delete=models.CASCADE)
+    expected_date = models.DateField()
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='draft')
+    notes = models.TextField(blank=True)
+    created_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    validated_at = models.DateTimeField(null=True, blank=True)
+```
+
+### ReceiptLine Model
+```python
+class ReceiptLine(models.Model):
+    receipt = models.ForeignKey('Receipt', related_name='lines', on_delete=models.CASCADE)
+    product = models.ForeignKey('Product', on_delete=models.CASCADE)
+    quantity = models.DecimalField(max_digits=10, decimal_places=2)
+    unit_price = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
+```
+
+### Delivery Model (Outgoing Stock)
+```python
+class Delivery(models.Model):
+    STATUS_CHOICES = [
+        ('draft', 'Draft'),
+        ('picking', 'Picking'),
+        ('ready', 'Ready'),
+        ('done', 'Done'),
+        ('canceled', 'Canceled'),
+    ]
+    
+    delivery_number = models.CharField(max_length=50, unique=True)
+    customer = models.CharField(max_length=255)
+    warehouse = models.ForeignKey('Warehouse', on_delete=models.CASCADE)
+    delivery_date = models.DateField()
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='draft')
+    notes = models.TextField(blank=True)
+    created_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    validated_at = models.DateTimeField(null=True, blank=True)
+```
+
+### DeliveryLine Model
+```python
+class DeliveryLine(models.Model):
+    delivery = models.ForeignKey('Delivery', related_name='lines', on_delete=models.CASCADE)
+    product = models.ForeignKey('Product', on_delete=models.CASCADE)
+    quantity = models.DecimalField(max_digits=10, decimal_places=2)
+```
+
+### InternalTransfer Model
+```python
+class InternalTransfer(models.Model):
+    STATUS_CHOICES = [
+        ('draft', 'Draft'),
+        ('waiting', 'Waiting'),
+        ('done', 'Done'),
+        ('canceled', 'Canceled'),
+    ]
+    
+    transfer_number = models.CharField(max_length=50, unique=True)
+    source_warehouse = models.ForeignKey('Warehouse', related_name='transfers_out', on_delete=models.CASCADE)
+    destination_warehouse = models.ForeignKey('Warehouse', related_name='transfers_in', on_delete=models.CASCADE)
+    scheduled_date = models.DateField()
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='draft')
+    notes = models.TextField(blank=True)
+    created_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    validated_at = models.DateTimeField(null=True, blank=True)
+```
+
+### TransferLine Model
+```python
+class TransferLine(models.Model):
+    transfer = models.ForeignKey('InternalTransfer', related_name='lines', on_delete=models.CASCADE)
+    product = models.ForeignKey('Product', on_delete=models.CASCADE)
+    quantity = models.DecimalField(max_digits=10, decimal_places=2)
+```
+
+### StockAdjustment Model
+```python
+class StockAdjustment(models.Model):
+    REASON_CHOICES = [
+        ('damaged', 'Damaged'),
+        ('theft', 'Theft'),
+        ('recount', 'Physical Recount'),
+        ('expired', 'Expired'),
+        ('other', 'Other'),
+    ]
+    
+    adjustment_number = models.CharField(max_length=50, unique=True)
+    product = models.ForeignKey('Product', on_delete=models.CASCADE)
+    warehouse = models.ForeignKey('Warehouse', on_delete=models.CASCADE)
+    recorded_quantity = models.DecimalField(max_digits=10, decimal_places=2)
+    counted_quantity = models.DecimalField(max_digits=10, decimal_places=2)
+    difference = models.DecimalField(max_digits=10, decimal_places=2)
+    reason = models.CharField(max_length=20, choices=REASON_CHOICES)
+    notes = models.TextField(blank=True)
+    created_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+```
+
+### StockMove Model (Ledger - All Movements)
+```python
+class StockMove(models.Model):
+    MOVE_TYPE_CHOICES = [
+        ('receipt', 'Receipt'),
+        ('delivery', 'Delivery'),
+        ('transfer_in', 'Transfer In'),
+        ('transfer_out', 'Transfer Out'),
+        ('adjustment', 'Adjustment'),
+    ]
+    
+    product = models.ForeignKey('Product', on_delete=models.CASCADE)
+    warehouse = models.ForeignKey('Warehouse', on_delete=models.CASCADE)
+    move_type = models.CharField(max_length=20, choices=MOVE_TYPE_CHOICES)
+    quantity = models.DecimalField(max_digits=10, decimal_places=2)  # +ve or -ve
+    reference = models.CharField(max_length=100)  # Receipt/Delivery/Transfer number
+    created_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+```
+
+---
+
+## 🔄 API Endpoints Structure (Django REST Framework)
+
+### Authentication APIs
+```
+POST   /api/auth/register/           - User registration
+POST   /api/auth/login/              - User login
+POST   /api/auth/verify-otp/         - OTP verification
+POST   /api/auth/forgot-password/    - Password reset request
+POST   /api/auth/reset-password/     - Password reset confirmation
+POST   /api/auth/logout/             - User logout
+GET    /api/auth/profile/            - Get user profile
+PUT    /api/auth/profile/            - Update profile
+```
+
+### Dashboard APIs
+```
+GET    /api/dashboard/stats/         - Dashboard KPIs
+GET    /api/dashboard/recent/        - Recent activities
+GET    /api/dashboard/alerts/        - Low stock alerts
+```
+
+### Product APIs
+```
+GET    /api/products/                - List all products
+POST   /api/products/                - Create product
+GET    /api/products/:id/            - Product details
+PUT    /api/products/:id/            - Update product
+DELETE /api/products/:id/            - Delete product
+GET    /api/products/:id/stock/      - Get stock by location
+GET    /api/products/:id/history/    - Stock movement history
+```
+
+### Receipt APIs
+```
+GET    /api/receipts/                - List receipts
+POST   /api/receipts/                - Create receipt
+GET    /api/receipts/:id/            - Receipt details
+PUT    /api/receipts/:id/            - Update receipt
+DELETE /api/receipts/:id/            - Delete receipt
+POST   /api/receipts/:id/validate/   - Validate receipt (increase stock)
+```
+
+### Delivery APIs
+```
+GET    /api/deliveries/              - List deliveries
+POST   /api/deliveries/              - Create delivery
+GET    /api/deliveries/:id/          - Delivery details
+PUT    /api/deliveries/:id/          - Update delivery
+DELETE /api/deliveries/:id/          - Delete delivery
+POST   /api/deliveries/:id/pick/     - Mark as picking
+POST   /api/deliveries/:id/pack/     - Mark as ready
+POST   /api/deliveries/:id/validate/ - Validate delivery (decrease stock)
+```
+
+### Transfer APIs
+```
+GET    /api/transfers/               - List transfers
+POST   /api/transfers/               - Create transfer
+GET    /api/transfers/:id/           - Transfer details
+PUT    /api/transfers/:id/           - Update transfer
+DELETE /api/transfers/:id/           - Delete transfer
+POST   /api/transfers/:id/validate/  - Validate transfer
+```
+
+### Adjustment APIs
+```
+GET    /api/adjustments/             - List adjustments
+POST   /api/adjustments/             - Create adjustment
+GET    /api/adjustments/:id/         - Adjustment details
+POST   /api/adjustments/:id/validate/ - Validate adjustment
+```
+
+### Stock History APIs
+```
+GET    /api/stock-moves/             - Complete stock ledger
+GET    /api/stock-moves/product/:id/ - Moves for specific product
+GET    /api/stock-moves/export/      - Export to CSV/Excel
+```
+
+### Warehouse APIs
+```
+GET    /api/warehouses/              - List warehouses
+POST   /api/warehouses/              - Create warehouse
+GET    /api/warehouses/:id/          - Warehouse details
+PUT    /api/warehouses/:id/          - Update warehouse
+DELETE /api/warehouses/:id/          - Delete warehouse
+GET    /api/warehouses/:id/stock/    - Current stock in warehouse
+```
+
+### Category APIs
+```
+GET    /api/categories/              - List categories
+POST   /api/categories/              - Create category
+PUT    /api/categories/:id/          - Update category
+DELETE /api/categories/:id/          - Delete category
+```
+
+---
+
+## 📁 Django Project Structure
+
+```
+stockmaster/
+├── manage.py
+├── requirements.txt
+├── .env
+├── .gitignore
+├── README.md
+│
+├── stockmaster/                    # Main project folder
+│   ├── __init__.py
+│   ├── settings.py                # Project settings
+│   ├── urls.py                    # Main URL configuration
+│   ├── wsgi.py
+│   └── asgi.py
+│
+├── apps/
+│   │
+│   ├── accounts/                  # User authentication & profiles
+│   │   ├── __init__.py
+│   │   ├── models.py             # UserProfile model
+│   │   ├── views.py              # Login, register, profile views
+│   │   ├── forms.py              # Login, registration forms
+│   │   ├── urls.py
+│   │   ├── admin.py
+│   │   ├── signals.py            # Auto-create profile on user creation
+│   │   └── templates/
+│   │       └── accounts/
+│   │           ├── login.html
+│   │           ├── register.html
+│   │           ├── profile.html
+│   │           └── password_reset.html
+│   │
+│   ├── dashboard/                 # Dashboard & home
+│   │   ├── __init__.py
+│   │   ├── views.py              # Dashboard view with KPIs
+│   │   ├── urls.py
+│   │   └── templates/
+│   │       └── dashboard/
+│   │           └── index.html
+│   │
+│   ├── products/                  # Product management
+│   │   ├── __init__.py
+│   │   ├── models.py             # Product, Category models
+│   │   ├── views.py              # CRUD views
+│   │   ├── forms.py              # Product forms
+│   │   ├── urls.py
+│   │   ├── admin.py
+│   │   └── templates/
+│   │       └── products/
+│   │           ├── product_list.html
+│   │           ├── product_form.html
+│   │           └── product_detail.html
+│   │
+│   ├── inventory/                 # Core inventory operations
+│   │   ├── __init__.py
+│   │   ├── models.py             # Stock, Warehouse, StockMove models
+│   │   ├── views.py
+│   │   ├── urls.py
+│   │   ├── admin.py
+│   │   └── utils.py              # Stock calculation helpers
+│   │
+│   ├── receipts/                  # Incoming stock
+│   │   ├── __init__.py
+│   │   ├── models.py             # Receipt, ReceiptLine models
+│   │   ├── views.py              # Receipt CRUD & validation
+│   │   ├── forms.py
+│   │   ├── urls.py
+│   │   ├── admin.py
+│   │   └── templates/
+│   │       └── receipts/
+│   │           ├── receipt_list.html
+│   │           └── receipt_form.html
+│   │
+│   ├── deliveries/                # Outgoing stock
+│   │   ├── __init__.py
+│   │   ├── models.py             # Delivery, DeliveryLine models
+│   │   ├── views.py
+│   │   ├── forms.py
+│   │   ├── urls.py
+│   │   ├── admin.py
+│   │   └── templates/
+│   │       └── deliveries/
+│   │           ├── delivery_list.html
+│   │           └── delivery_form.html
+│   │
+│   ├── transfers/                 # Internal transfers
+│   │   ├── __init__.py
+│   │   ├── models.py             # InternalTransfer, TransferLine models
+│   │   ├── views.py
+│   │   ├── forms.py
+│   │   ├── urls.py
+│   │   ├── admin.py
+│   │   └── templates/
+│   │       └── transfers/
+│   │           ├── transfer_list.html
+│   │           └── transfer_form.html
+│   │
+│   ├── adjustments/               # Stock adjustments
+│   │   ├── __init__.py
+│   │   ├── models.py             # StockAdjustment model
+│   │   ├── views.py
+│   │   ├── forms.py
+│   │   ├── urls.py
+│   │   ├── admin.py
+│   │   └── templates/
+│   │       └── adjustments/
+│   │           ├── adjustment_list.html
+│   │           └── adjustment_form.html
+│   │
+│   ├── history/                   # Stock movement history
+│   │   ├── __init__.py
+│   │   ├── views.py              # Stock ledger views
+│   │   ├── urls.py
+│   │   └── templates/
+│   │       └── history/
+│   │           └── move_history.html
+│   │
+│   ├── settings/                  # App settings (warehouses, categories)
+│   │   ├── __init__.py
+│   │   ├── views.py
+│   │   ├── forms.py
+│   │   ├── urls.py
+│   │   └── templates/
+│   │       └── settings/
+│   │           ├── warehouse_list.html
+│   │           ├── warehouse_form.html
+│   │           └── category_list.html
+│   │
+│   └── api/                       # REST API (if using DRF)
+│       ├── __init__.py
+│       ├── serializers.py        # All model serializers
+│       ├── views.py              # API ViewSets
+│       ├── urls.py
+│       └── permissions.py        # Custom API permissions
+│
+├── static/                        # Static files
+│   ├── css/
+│   │   ├── style.css
+│   │   ├── dashboard.css
+│   │   └── forms.css
+│   ├── js/
+│   │   ├── main.js
+│   │   ├── htmx.min.js          # For dynamic updates
+│   │   └── charts.js            # For dashboard charts
+│   └── images/
+│       ├── logo.png
+│       └── icons/
+│
+├── media/                         # User uploads
+│   ├── products/                 # Product images
+│   └── profiles/                 # Profile pictures
+│
+└── templates/                     # Base templates
+    ├── base.html                 # Main base template
+    ├── navbar.html               # Navigation bar
+    ├── sidebar.html              # Sidebar navigation
+    └── includes/
+        ├── alerts.html           # Alert messages
+        └── pagination.html       # Pagination component
+```
+
+---
+
+## 🔧 Key Django Files Configuration
+
+### requirements.txt
+```txt
+Django==5.0.1
+djangorestframework==3.14.0
+django-allauth==0.57.0
+django-otp==1.3.0
+psycopg2-binary==2.9.9
+Pillow==10.1.0
+django-crispy-forms==2.1
+crispy-bootstrap5==2.0.0
+python-decouple==3.8
+celery==5.3.4
+redis==5.0.1
+django-celery-beat==2.5.0
+django-filter==23.5
+openpyxl==3.1.2
+reportlab==4.0.7
+drf-spectacular==0.27.0
+django-cors-headers==4.3.1
+```
+
+### settings.py (Key Configurations)
+```python
+INSTALLED_APPS = [
+    'django.contrib.admin',
+    'django.contrib.auth',
+    'django.contrib.contenttypes',
+    'django.contrib.sessions',
+    'django.contrib.messages',
+    'django.contrib.staticfiles',
+    
+    # Third party apps
+    'rest_framework',
+    'django_filters',
+    'crispy_forms',
+    'crispy_bootstrap5',
+    'allauth',
+    'allauth.account',
+    'django_otp',
+    'django_otp.plugins.otp_totp',
+    'drf_spectacular',
+    'corsheaders',
+    
+    # Local apps
+    'apps.accounts',
+    'apps.dashboard',
+    'apps.products',
+    'apps.inventory',
+    'apps.receipts',
+    'apps.deliveries',
+    'apps.transfers',
+    'apps.adjustments',
+    'apps.history',
+    'apps.settings',
+    'apps.api',
+]
+
+MIDDLEWARE = [
+    'django.middleware.security.SecurityMiddleware',
+    'corsheaders.middleware.CorsMiddleware',
+    'django.contrib.sessions.middleware.SessionMiddleware',
+    'django.middleware.common.CommonMiddleware',
+    'django.middleware.csrf.CsrfViewMiddleware',
+    'django.contrib.auth.middleware.AuthenticationMiddleware',
+    'django_otp.middleware.OTPMiddleware',
+    'django.contrib.messages.middleware.MessageMiddleware',
+    'django.middleware.clickjacking.XFrameOptionsMiddleware',
+]
+
+# Database
+DATABASES = {
+    'default': {
+        'ENGINE': 'django.db.backends.postgresql',
+        'NAME': config('DB_NAME'),
+        'USER': config('DB_USER'),
+        'PASSWORD': config('DB_PASSWORD'),
+        'HOST': config('DB_HOST', default='localhost'),
+        'PORT': config('DB_PORT', default='5432'),
+    }
+}
+
+# REST Framework
+REST_FRAMEWORK = {
+    'DEFAULT_AUTHENTICATION_CLASSES': [
+        'rest_framework.authentication.SessionAuthentication',
+        'rest_framework.authentication.TokenAuthentication',
+    ],
+    'DEFAULT_PERMISSION_CLASSES': [
+        'rest_framework.permissions.IsAuthenticated',
+    ],
+    'DEFAULT_PAGINATION_CLASS': 'rest_framework.pagination.PageNumberPagination',
+    'PAGE_SIZE': 20,
+    'DEFAULT_FILTER_BACKENDS': [
+        'django_filters.rest_framework.DjangoFilterBackend',
+        'rest_framework.filters.SearchFilter',
+        'rest_framework.filters.OrderingFilter',
+    ],
+    'DEFAULT_SCHEMA_CLASS': 'drf_spectacular.openapi.AutoSchema',
+}
+
+# Celery Configuration (for background tasks)
+CELERY_BROKER_URL = 'redis://localhost:6379/0'
+CELERY_RESULT_BACKEND = 'redis://localhost:6379/0'
+CELERY_ACCEPT_CONTENT = ['json']
+CELERY_TASK_SERIALIZER = 'json'
+CELERY_RESULT_SERIALIZER = 'json'
+CELERY_TIMEZONE = 'UTC'
+
+# Email Configuration (for OTP)
+EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
+EMAIL_HOST = config('EMAIL_HOST')
+EMAIL_PORT = config('EMAIL_PORT', cast=int)
+EMAIL_USE_TLS = config('EMAIL_USE_TLS', cast=bool)
+EMAIL_HOST_USER = config('EMAIL_HOST_USER')
+EMAIL_HOST_PASSWORD = config('EMAIL_HOST_PASSWORD')
+
+# Media files
+MEDIA_URL = '/media/'
+MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
+
+# Static files
+STATIC_URL = '/static/'
+STATICFILES_DIRS = [os.path.join(BASE_DIR, 'static')]
+STATIC_ROOT = os.path.join(BASE_DIR, 'staticfiles')
+
+# Crispy Forms
+CRISPY_ALLOWED_TEMPLATE_PACKS = "bootstrap5"
+CRISPY_TEMPLATE_PACK = "bootstrap5"
+```
+
+### .env (Environment Variables)
+```env
+SECRET_KEY=your-secret-key-here
+DEBUG=True
+ALLOWED_HOSTS=localhost,127.0.0.1
+
+# Database
+DB_NAME=stockmaster_db
+DB_USER=postgres
+DB_PASSWORD=your_db_password
+DB_HOST=localhost
+DB_PORT=5432
+
+# Email
+EMAIL_HOST=smtp.gmail.com
+EMAIL_PORT=587
+EMAIL_USE_TLS=True
+EMAIL_HOST_USER=your-email@gmail.com
+EMAIL_HOST_PASSWORD=your-app-password
+
+# Redis (for Celery)
+REDIS_URL=redis://localhost:6379/0
+```
+
+---
+
+## 📊 Core Business Logic Implementation
+
+### Stock Update Logic (in inventory/utils.py)
+```python
+from django.db import transaction
+from apps.inventory.models import Stock, StockMove
+
+@transaction.atomic
+def update_stock(product, warehouse, quantity, move_type, reference, user):
+    """
+    Update stock levels and create stock move entry
+    
+    Args:
+        product: Product instance
+        warehouse: Warehouse instance
+        quantity: Decimal (positive for increase, negative for decrease)
+        move_type: 'receipt', 'delivery', 'transfer_in', 'transfer_out', 'adjustment'
+        reference: Reference document number (e.g., receipt number)
+        user: User who performed the action
+    """
+    
+    # Get or create stock record
+    stock, created = Stock.objects.get_or_create(
+        product=product,
+        warehouse=warehouse,
+        defaults={'quantity': 0}
+    )
+    
+    # Update quantity
+    stock.quantity += quantity
+    
+    # Prevent negative stock
+    if stock.quantity < 0:
+        raise ValueError(f"Insufficient stock for {product.name} in {warehouse.name}")
+    
+    stock.save()
+    
+    # Create stock move entry (ledger)
+    StockMove.objects.create(
+        product=product,
+        warehouse=warehouse,
+        move_type=move_type,
+        quantity=quantity,
+        reference=reference,
+        created_by=user
+    )
+    
+    return stock
+```
+
+### Receipt Validation (in receipts/views.py)
+```python
+from django.views.generic import UpdateView
+from apps.inventory.utils import update_stock
+
+class ReceiptValidateView(UpdateView):
+    """Validate receipt and increase stock"""
+    
+    def post(self, request, *args, **kwargs):
+        receipt = self.get_object()
+        
+        if receipt.status != 'draft':
+            messages.error(request, 'Only draft receipts can be validated')
+            return redirect('receipts:detail', pk=receipt.pk)
+        
+        try:
+            with transaction.atomic():
+                # Update stock for each line
+                for line in receipt.lines.all():
+                    update_stock(
+                        product=line.product,
+                        warehouse=receipt.warehouse,
+                        quantity=line.quantity,  # Positive quantity
+                        move_type='receipt',
+                        reference=receipt.receipt_number,
+                        user=request.user
+                    )
+                
+                # Mark receipt as validated
+                receipt.status = 'validated'
+                receipt.validated_at = timezone.now()
+                receipt.save()
+                
+                messages.success(request, f'Receipt {receipt.receipt_number} validated successfully')
+                
+        except Exception as e:
+            messages.error(request, f'Error validating receipt: {str(e)}')
+        
+        return redirect('receipts:detail', pk=receipt.pk)
+```
+
+### Delivery Validation (in deliveries/views.py)
+```python
+class DeliveryValidateView(UpdateView):
+    """Validate delivery and decrease stock"""
+    
+    def post(self, request, *args, **kwargs):
+        delivery = self.get_object()
+        
+        if delivery.status != 'ready':
+            messages.error(request, 'Only ready deliveries can be validated')
+            return redirect('deliveries:detail', pk=delivery.pk)
+        
+        try:
+            with transaction.atomic():
+                # Update stock for each line
+                for line in delivery.lines.all():
+                    update_stock(
+                        product=line.product,
+                        warehouse=delivery.warehouse,
+                        quantity=-line.quantity,  # Negative quantity
+                        move_type='delivery',
+                        reference=delivery.delivery_number,
+                        user=request.user
+                    )
+                
+                # Mark delivery as done
+                delivery.status = 'done'
+                delivery.validated_at = timezone.now()
+                delivery.save()
+                
+                messages.success(request, f'Delivery {delivery.delivery_number} validated successfully')
+                
+        except ValueError as e:
+            messages.error(request, f'Insufficient stock: {str(e)}')
+        except Exception as e:
+            messages.error(request, f'Error validating delivery: {str(e)}')
+        
+        return redirect('deliveries:detail', pk=delivery.pk)
+```
+
+### Internal Transfer Validation (in transfers/views.py)
+```python
+class TransferValidateView(UpdateView):
+    """Validate transfer - decrease from source, increase in destination"""
+    
+    def post(self, request, *args, **kwargs):
+        transfer = self.get_object()
+        
+        if transfer.status != 'waiting':
+            messages.error(request, 'Only waiting transfers can be validated')
+            return redirect('transfers:detail', pk=transfer.pk)
+        
+        try:
+            with transaction.atomic():
+                for line in transfer.lines.all():
+                    # Decrease stock from source
+                    update_stock(
+                        product=line.product,
+                        warehouse=transfer.source_warehouse,
+                        quantity=-line.quantity,
+                        move_type='transfer_out',
+                        reference=transfer.transfer_number,
+                        user=request.user
+                    )
+                    
+                    # Increase stock in destination
+                    update_stock(
+                        product=line.product,
+                        warehouse=transfer.destination_warehouse,
+                        quantity=line.quantity,
+                        move_type='transfer_in',
+                        reference=transfer.transfer_number,
+                        user=request.user
+                    )
+                
+                # Mark transfer as done
+                transfer.status = 'done'
+                transfer.validated_at = timezone.now()
+                transfer.save()
+                
+                messages.success(request, f'Transfer {transfer.transfer_number} completed')
+                
+        except ValueError as e:
+            messages.error(request, f'Insufficient stock: {str(e)}')
+        except Exception as e:
+            messages.error(request, f'Error validating transfer: {str(e)}')
+        
+        return redirect('transfers:detail', pk=transfer.pk)
+```
+
+### Stock Adjustment (in adjustments/views.py)
+```python
+class AdjustmentCreateView(CreateView):
+    """Create stock adjustment"""
+    
+    def form_valid(self, form):
+        adjustment = form.save(commit=False)
+        
+        # Get current stock
+        try:
+            stock = Stock.objects.get(
+                product=adjustment.product,
+                warehouse=adjustment.warehouse
+            )
+            adjustment.recorded_quantity = stock.quantity
+        except Stock.DoesNotExist:
+            adjustment.recorded_quantity = 0
+        
+        # Calculate difference
+        adjustment.difference = adjustment.counted_quantity - adjustment.recorded_quantity
+        adjustment.created_by = self.request.user
+        adjustment.save()
+        
+        try:
+            with transaction.atomic():
+                # Update stock with difference
+                update_stock(
+                    product=adjustment.product,
+                    warehouse=adjustment.warehouse,
+                    quantity=adjustment.difference,
+                    move_type='adjustment',
+                    reference=adjustment.adjustment_number,
+                    user=self.request.user
+                )
+                
+                messages.success(self.request, 'Stock adjustment created successfully')
+                
+        except Exception as e:
+            messages.error(self.request, f'Error creating adjustment: {str(e)}')
+        
+        return redirect('adjustments:list')
+```
+
+---
+
+## 📈 Dashboard KPI Calculations (in dashboard/views.py)
+
+```python
+from django.views.generic import TemplateView
+from django.db.models import Sum, Count, Q
+from apps.products.models import Product
+from apps.inventory.models import Stock
+from apps.receipts.models import Receipt
+from apps.deliveries.models import Delivery
+from apps.transfers.models import InternalTransfer
+
+class DashboardView(TemplateView):
+    template_name = 'dashboard/index.html'
+    
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        
+        # Total Products in Stock
+        context['total_products'] = Product.objects.filter(is_active=True).count()
+        
+        # Total Stock Quantity across all warehouses
+        context['total_stock_quantity'] = Stock.objects.aggregate(
+            total=Sum('quantity')
+        )['total'] or 0
+        
+        # Low Stock Items (quantity < reorder level)
+        low_stock = Stock.objects.filter(
+            quantity__lt=models.F('product__reorder_level'),
+            product__is_active=True
+        ).count()
+        context['low_stock_items'] = low_stock
+        
+        # Out of Stock Items
+        context['out_of_stock_items'] = Stock.objects.filter(
+            quantity=0,
+            product__is_active=True
+        ).count()
+        
+        # Pending Receipts (draft + waiting)
+        context['pending_receipts'] = Receipt.objects.filter(
+            status__in=['draft', 'waiting']
+        ).count()
+        
+        # Pending Deliveries (draft + picking + ready)
+        context['pending_deliveries'] = Delivery.objects.filter(
+            status__in=['draft', 'picking', 'ready']
+        ).count()
+        
+        # Internal Transfers Scheduled
+        context['scheduled_transfers'] = InternalTransfer.objects.filter(
+            status='waiting'
+        ).count()
+        
+        # Recent Activities (last 10 stock moves)
+        context['recent_activities'] = StockMove.objects.select_related(
+            'product', 'warehouse', 'created_by'
+        ).order_by('-created_at')[:10]
+        
+        # Low Stock Alert Products
+        context['low_stock_products'] = Stock.objects.filter(
+            quantity__lt=models.F('product__reorder_level'),
+            product__is_active=True
+        ).select_related('product', 'warehouse')[:5]
+        
+        return context
+```
+
+---
+
+## 🔔 Celery Tasks for Background Jobs (celery.py)
+
+### apps/inventory/tasks.py
+```python
+from celery import shared_task
+from django.core.mail import send_mail
+from django.conf import settings
+from apps.inventory.models import Stock
+from apps.products.models import Product
+
+@shared_task
+def send_low_stock_alerts():
+    """
+    Check for low stock items and send email alerts
+    Runs daily via Celery Beat
+    """
+    low_stock_items = Stock.objects.filter(
+        quantity__lt=models.F('product__reorder_level'),
+        product__is_active=True
+    ).select_related('product', 'warehouse')
+    
+    if low_stock_items.exists():
+        message = "Low Stock Alert:\n\n"
+        for stock in low_stock_items:
+            message += f"- {stock.product.name} ({stock.product.sku})\n"
+            message += f"  Current: {stock.quantity} {stock.product.unit_of_measure}\n"
+            message += f"  Reorder Level: {stock.product.reorder_level}\n"
+            message += f"  Warehouse: {stock.warehouse.name}\n\n"
+        
+        send_mail(
+            subject='StockMaster - Low Stock Alert',
+            message=message,
+            from_email=settings.DEFAULT_FROM_EMAIL,
+            recipient_list=['inventory@company.com'],
+            fail_silently=False,
+        )
+        
+        return f"Sent alert for {low_stock_items.count()} items"
+    
+    return "No low stock items"
+
+@shared_task
+def generate_daily_stock_report():
+    """Generate and email daily stock report"""
+    # Implementation for daily report generation
+    pass
+```
+
+### stockmaster/celery.py
+```python
+import os
+from celery import Celery
+from celery.schedules import crontab
+
+os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'stockmaster.settings')
+
+app = Celery('stockmaster')
+app.config_from_object('django.conf:settings', namespace='CELERY')
+app.autodiscover_tasks()
+
+# Celery Beat Schedule
+app.conf.beat_schedule = {
+    'check-low-stock-daily': {
+        'task': 'apps.inventory.tasks.send_low_stock_alerts',
+        'schedule': crontab(hour=9, minute=0),  # Daily at 9 AM
+    },
+    'daily-stock-report': {
+        'task': 'apps.inventory.tasks.generate_daily_stock_report',
+        'schedule': crontab(hour=18, minute=0),  # Daily at 6 PM
+    },
+}
+```
+
+---
+
+## 🎨 Frontend Templates Examples
+
+### base.html
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}StockMaster{% endblock %}</title>
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    {% include 'navbar.html' %}
+    
+    <div class="container-fluid">
+        <div class="row">
+            {% if user.is_authenticated %}
+                <nav class="col-md-2 d-md-block bg-light sidebar">
+                    {% include 'sidebar.html' %}
+                </nav>
+            {% endif %}
+            
+            <main class="col-md-10 ms-sm-auto px-md-4">
+                {% include 'includes/alerts.html' %}
+                
+                {% block content %}{% endblock %}
+            </main>
+        </div>
+    </div>
+    
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- HTMX for dynamic updates -->
+    <script src="{% static 'js/htmx.min.js' %}"></script>
+    
+    {% block extra_js %}{% endblock %}
+</body>
+</html>
+```
+
+### sidebar.html
+```html
+<div class="sidebar-sticky pt-3">
+    <ul class="nav flex-column">
+        <li class="nav-item">
+            <a class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}" 
+               href="{% url 'dashboard:index' %}">
+                <i class="fas fa-tachometer-alt"></i> Dashboard
+            </a>
+        </li>
+        
+        <li class="nav-item">
+            <a class="nav-link" href="{% url 'products:list' %}">
+                <i class="fas fa-box"></i> Products
+            </a>
+        </li>
+        
+        <li class="nav-item">
+            <h6 class="sidebar-heading px-3 mt-4 mb-1 text-muted">
+                <span>OPERATIONS</span>
+            </h6>
+        </li>
+        
+        <li class="nav-item">
+            <a class="nav-link" href="{% url 'receipts:list' %}">
+                <i class="fas fa-truck-loading"></i> Receipts
+            </a>
+        </li>
+        
+        <li class="nav-item">
+            <a class="nav-link" href="{% url 'deliveries:list' %}">
+                <i class="fas fa-shipping-fast"></i> Deliveries
+            </a>
+        </li>
+        
+        <li class="nav-item">
+            <a class="nav-link" href="{% url 'transfers:list' %}">
+                <i class="fas fa-exchange-alt"></i> Internal Transfers
+            </a>
+        </li>
+        
+        <li class="nav-item">
+            <a class="nav-link" href="{% url 'adjustments:list' %}">
+                <i class="fas fa-edit"></i> Adjustments
+            </a>
+        </li>
+        
+        <li class="nav-item">
+            <a class="nav-link" href="{% url 'history:moves' %}">
+                <i class="fas fa-history"></i> Move History
+            </a>
+        </li>
+        
+        <li class="nav-item">
+            <h6 class="sidebar-heading px-3 mt-4 mb-1 text-muted">
+                <span>SETTINGS</span>
+            </h6>
+        </li>
+        
+        <li class="nav-item">
+            <a class="nav-link" href="{% url 'settings:warehouses' %}">
+                <i class="fas fa-warehouse"></i> Warehouses
+            </a>
+        </li>
+        
+        <li class="nav-item">
+            <a class="nav-link" href="{% url 'settings:categories' %}">
+                <i class="fas fa-tags"></i> Categories
+            </a>
+        </li>
+        
+        {% if user.is_staff %}
+        <li class="nav-item">
+            <a class="nav-link" href="{% url 'admin:index' %}">
+                <i class="fas fa-user-shield"></i> Admin Panel
+            </a>
+        </li>
+        {% endif %}
+    </ul>
+</div>
+```
+
+---
+
+## 🚀 Deployment Strategy
+
+### Step 1: Prepare for Production
+
+**Update settings.py for production:**
+```python
+# settings.py
+DEBUG = config('DEBUG', default=False, cast=bool)
+ALLOWED_HOSTS = config('ALLOWED_HOSTS', default='').split(',')
+
+# Security settings
+SECURE_SSL_REDIRECT = not DEBUG
+SESSION_COOKIE_SECURE = not DEBUG
+CSRF_COOKIE_SECURE = not DEBUG
+SECURE_BROWSER_XSS_FILTER = True
+SECURE_CONTENT_TYPE_NOSNIFF = True
+```
+
+**Collect static files:**
+```bash
+python manage.py collectstatic --noinput
+```
+
+---
+
+### Step 2: Railway Deployment
+
+**Create `railway.json`:**
+```json
+{
+  "$schema": "https://railway.app/railway.schema.json",
+  "build": {
+    "builder": "NIXPACKS"
+  },
+  "deploy": {
+    "startCommand": "python manage.py migrate && python manage.py collectstatic --noinput && gunicorn stockmaster.wsgi:application",
+    "restartPolicyType": "ON_FAILURE",
+    "restartPolicyMaxRetries": 10
+  }
+}
+```
+
+**Add to requirements.txt:**
+```txt
+gunicorn==21.2.0
+whitenoise==6.6.0
+dj-database-url==2.1.0
+```
+
+**Update settings.py:**
+```python
+import dj_database_url
+
+# Database
+DATABASES = {
+    'default': dj_database_url.config(
+        default=config('DATABASE_URL'),
+        conn_max_age=600
+    )
+}
+
+# Whitenoise for static files
+MIDDLEWARE = [
+    'django.middleware.security.SecurityMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',  # Add this
+    # ... other middleware
+]
+
+STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
+```
+
+---
+
+### Step 3: Environment Variables on Railway
+
+Set these in Railway dashboard:
+```
+SECRET_KEY=your-production-secret-key
+DEBUG=False
+ALLOWED_HOSTS=your-app.railway.app
+DATABASE_URL=postgresql://... (auto-provided by Railway)
+EMAIL_HOST=smtp.gmail.com
+EMAIL_PORT=587
+EMAIL_USE_TLS=True
+EMAIL_HOST_USER=your-email@gmail.com
+EMAIL_HOST_PASSWORD=your-app-password
+REDIS_URL=redis://... (if using Celery)
+```
+
+---
+
+## 📋 Step-by-Step Implementation Plan for Cursor
+
+### Phase 1: Project Setup (Day 1)
+1. Create Django project structure
+2. Set up database models (Product, Warehouse, Stock)
+3. Configure authentication
+4. Create base templates
+
+### Phase 2: Product Management (Day 2-3)
+5. Implement Product CRUD operations
+6. Add Category management
+7. Create product list and detail views
+8. Add search and filters
+
+### Phase 3: Stock Operations - Receipts (Day 4-5)
+9. Create Receipt models and forms
+10. Implement receipt validation logic
+11. Stock increase functionality
+12. Receipt list and detail views
+
+### Phase 4: Stock Operations - Deliveries (Day 6-7)
+13. Create Delivery models and forms
+14. Implement delivery workflow (pick → pack → validate)
+15. Stock decrease functionality
+16. Delivery tracking views
+
+### Phase 5: Transfers & Adjustments (Day 8-9)
+17. Internal transfer functionality
+18. Stock adjustment implementation
+19. Transfer validation logic
+
+### Phase 6: Dashboard & Reporting (Day 10-11)
+20. Dashboard with KPIs
+21. Stock movement history (ledger)
+22. Low stock alerts
+23. Export functionality (CSV/Excel)
+
+### Phase 7: Settings & Admin (Day 12)
+24. Warehouse management
+25. User management
+26. System settings
+
+### Phase 8: Testing & Deployment (Day 13-14)
+27. Unit tests for critical functions
+28. Integration testing
+29. Deploy to Railway/Render
+30. Documentation
+
+---
+
+## 🎯 Cursor Prompts for Each Phase
+
+### Prompt 1: Project Setup
+```
+Create a Django 5.0 project called 'stockmaster' with the following structure:
+- Main project folder with settings, urls, wsgi
+- Apps folder containing: accounts, dashboard, products, inventory, receipts, deliveries, transfers, adjustments, history, settings
+- Configure PostgreSQL database connection
+- Set up Django Allauth for authentication
+- Create base templates with Bootstrap 5
+- Add static and media folders
+- Create requirements.txt with all necessary packages
+```
+
+### Prompt 2: Database Models
+```
+Create Django models for StockMaster inventory system:
+
+1. Product model with fields: name, sku, category (FK), unit_of_measure, description, reorder_level, image, is_active
+2. Category model with name, parent (self FK), description
+3. Warehouse model with name, code, address, contact_person, phone
+4. Stock model with product (FK), warehouse (FK), quantity - unique together on product and warehouse
+5. StockMove model (ledger) with product, warehouse, move_type (choices), quantity, reference, created_by, created_at
+
+Add proper __str__ methods, Meta classes, and model methods like get_stock_by_location() for Product.
+```
+
+### Prompt 3: Receipt Implementation
+```
+Implement Receipt functionality for incoming stock:
+
+1. Create Receipt model with receipt_number, supplier, warehouse (FK), expected_date, status (choices: draft/validated/canceled), notes, created_by, validated_at
+2. Create ReceiptLine model with receipt (FK), product (FK), quantity, unit_price
+3. Create ReceiptCreateView and ReceiptUpdateView with inline formsets for lines
+4. Implement receipt_validate view that:
+   - Changes status to 'validated'
+   - Loops through receipt lines
+   - Calls update_stock() utility function to increase stock
+   - Creates StockMove entries
+   - Uses @transaction.atomic decorator
+5. Create receipt_list.html and receipt_form.html templates
+6. Add URL patterns
+```
+
+This structure gives Cursor everything it needs to build StockMaster step by step!
